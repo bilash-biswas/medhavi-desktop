@@ -1,38 +1,51 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
-import {
-  IPC_CHANNELS,
-  type DesktopVersionInfo,
-  type ExamFocusOptions,
-  type ExamFocusResult,
-  type ExportPdfOptions,
-  type ExportPdfResult,
-  type GoogleAuthResult,
-  type MedhaviDesktopAPI,
-  type UpdateStatusPayload,
-  type UpdateStatusState,
+import type {
+  DesktopVersionInfo,
+  ExamFocusOptions,
+  ExamFocusResult,
+  ExportPdfOptions,
+  ExportPdfResult,
+  GoogleAuthResult,
+  MedhaviDesktopAPI,
+  UpdateStatusPayload,
+  UpdateStatusState,
 } from "../shared/ipc-types";
+
+// Keep channel literals inline so compiled dist/preload/index.js has zero relative
+// require() calls and runs cleanly under Electron sandbox: true.
+const CHANNELS = {
+  GET_VERSION: "medhavi:get-version",
+  GOOGLE_AUTH: "medhavi:google-auth",
+  SET_EXAM_FOCUS: "medhavi:set-exam-focus",
+  EXPORT_PDF: "medhavi:export-pdf",
+  CHECK_UPDATES: "medhavi:check-updates",
+  INSTALL_UPDATE: "medhavi:install-update",
+  UPDATE_STATUS: "medhavi:update-status",
+  OPEN_EXTERNAL: "medhavi:open-external",
+  RETRY_LOAD: "medhavi:retry-load",
+} as const;
 
 const desktopApi: MedhaviDesktopAPI = {
   isDesktop: true,
   platform: process.platform,
 
   getVersion: (): Promise<DesktopVersionInfo> =>
-    ipcRenderer.invoke(IPC_CHANNELS.GET_VERSION),
+    ipcRenderer.invoke(CHANNELS.GET_VERSION),
 
   signInWithGoogle: (): Promise<GoogleAuthResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.GOOGLE_AUTH),
+    ipcRenderer.invoke(CHANNELS.GOOGLE_AUTH),
 
   setExamFocusMode: (options: ExamFocusOptions): Promise<ExamFocusResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.SET_EXAM_FOCUS, options),
+    ipcRenderer.invoke(CHANNELS.SET_EXAM_FOCUS, options),
 
   exportPdf: (options?: ExportPdfOptions): Promise<ExportPdfResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.EXPORT_PDF, options ?? {}),
+    ipcRenderer.invoke(CHANNELS.EXPORT_PDF, options ?? {}),
 
   checkForUpdates: (): Promise<{ status: UpdateStatusState; message?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CHECK_UPDATES),
+    ipcRenderer.invoke(CHANNELS.CHECK_UPDATES),
 
   installUpdate: (): Promise<void> =>
-    ipcRenderer.invoke(IPC_CHANNELS.INSTALL_UPDATE),
+    ipcRenderer.invoke(CHANNELS.INSTALL_UPDATE),
 
   onUpdateStatus: (callback: (payload: UpdateStatusPayload) => void) => {
     const listener = (
@@ -41,16 +54,16 @@ const desktopApi: MedhaviDesktopAPI = {
     ) => {
       callback(payload);
     };
-    ipcRenderer.on(IPC_CHANNELS.UPDATE_STATUS, listener);
+    ipcRenderer.on(CHANNELS.UPDATE_STATUS, listener);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.UPDATE_STATUS, listener);
+      ipcRenderer.removeListener(CHANNELS.UPDATE_STATUS, listener);
     };
   },
 
   openExternal: (url: string): Promise<boolean> =>
-    ipcRenderer.invoke(IPC_CHANNELS.OPEN_EXTERNAL, url),
+    ipcRenderer.invoke(CHANNELS.OPEN_EXTERNAL, url),
 
-  retryLoad: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.RETRY_LOAD),
+  retryLoad: (): Promise<void> => ipcRenderer.invoke(CHANNELS.RETRY_LOAD),
 };
 
 contextBridge.exposeInMainWorld("medhaviDesktop", desktopApi);
