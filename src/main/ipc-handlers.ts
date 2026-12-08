@@ -1,6 +1,8 @@
 import { app, ipcMain, shell, type IpcMainInvokeEvent } from "electron";
 import {
   IPC_CHANNELS,
+  type DesktopNavigateAction,
+  type DesktopUiState,
   type DesktopVersionInfo,
   type ExamFocusOptions,
   type ExamFocusResult,
@@ -123,5 +125,54 @@ export function registerIpcHandlers(options: {
   ipcMain.handle(IPC_CHANNELS.RETRY_LOAD, async (event): Promise<void> => {
     assertTrustedSender(event, true);
     await windowManager.retryLastUrl();
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.SYNC_THEME,
+    (event, isDark: unknown): void => {
+      assertTrustedSender(event, true);
+      windowManager.syncNativeTitlebarTheme(Boolean(isDark));
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.GET_UI_STATE,
+    (event): DesktopUiState => {
+      assertTrustedSender(event, false);
+      return windowManager.getUiState();
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.SET_FONT_SCALE,
+    (event, scale: unknown): DesktopUiState => {
+      assertTrustedSender(event, false);
+      return windowManager.setFontScale(
+        typeof scale === "number" ? scale : 1.0
+      );
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.NAVIGATE_ACTION,
+    (event, action: DesktopNavigateAction): void => {
+      assertTrustedSender(event, false);
+      if (action && typeof action === "object" && "type" in action) {
+        windowManager.handleNavigateAction(action);
+      }
+    }
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.TOGGLE_FULLSCREEN,
+    (event): boolean => {
+      assertTrustedSender(event, false);
+      return windowManager.toggleFullscreen();
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.OPEN_APP_MENU, (event): void => {
+    assertTrustedSender(event, false);
+    windowManager.popupAppMenu();
   });
 }

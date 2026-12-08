@@ -4,17 +4,20 @@ import {
   app,
   BrowserWindow,
   dialog,
+  Menu,
+  nativeImage,
   screen,
   shell,
-  nativeImage,
 } from "electron";
 import { APP_TITLE, type DesktopAppConfig } from "./config";
 import {
   isAllowedPermission,
   isSafeExternalUrl,
   isTrustedAppNavigation,
+  isTrustedOrigin,
 } from "./security";
 import {
+  clampFontScale,
   clampWindowBounds,
   MIN_WINDOW_HEIGHT,
   MIN_WINDOW_WIDTH,
@@ -22,7 +25,25 @@ import {
   writeDesktopState,
   type DesktopState,
 } from "./state-store";
-import type { ExportPdfResult } from "../shared/ipc-types";
+import {
+  IPC_CHANNELS,
+  type DesktopNavigateAction,
+  type DesktopUiState,
+  type ExportPdfResult,
+} from "../shared/ipc-types";
+
+export const TITLEBAR_HEIGHT = 44;
+
+export const TITLEBAR_THEMES = {
+  dark: {
+    color: "#090D16",
+    symbolColor: "#CBD5E1",
+  },
+  light: {
+    color: "#FFFFFF",
+    symbolColor: "#334155",
+  },
+} as const;
 
 export class WindowManager {
   private mainWindow: BrowserWindow | null = null;
@@ -38,6 +59,8 @@ export class WindowManager {
   private isQuitting = false;
   private saveBoundsTimer: NodeJS.Timeout | null = null;
   private lastKnownUrl: string;
+  private cachedThemeCss: string | null = null;
+  private cachedChromeScript: string | null = null;
   private onExamFocusChanged?: (active: boolean) => void;
 
   constructor(options: {
@@ -81,6 +104,70 @@ export class WindowManager {
     writeDesktopState(this.stateFilePath, this.state);
   }
 
+  public getFontScale(): number {
+    return this.state.fontScale;
+  }
+
+  public setFontScale(nextScale: number): DesktopUiState {
+    this.state.fontScale = clampFontScale(nextScale);
+    writeDesktopState(this.stateFilePath, this.state);
+    this.broadcastUiState();
+    return this.getUiState();
+  }
+
+  public getUiState(): DesktopUiState {
+    const win = this.mainWindow;
+    let currentPath = "/";
+    if (win && !win.isDestroyed()) {
+      try {
+        const parsed = new URL(win.webContents.getURL());
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          currentPath = parsed.pathname || "/";
+        }
+      } catch {
+        // keep default
+      }
+    }
+
+    return {
+      fontScale: this.state.fontScale,
+      isFullScreen: Boolean(win && !win.isDestroyed() && win.isFullScreen()),
+      examFocusActive: this.examFocusActive,
+      canGoBack: Boolean(
+        win && !win.isDestroyed() && win.webContents.navigationHistory.canGoBack()
+      ),
+      canGoForward: Boolean(
+        win && !win.isDestroyed() && win.webContents.navigationHistory.canGoForward()
+      ),
+      currentPath,
+      version: app.getVersion(),
+    };
+  }
+
+  public broadcastUiState(): void {
+    const win = this.mainWindow;
+    if (!win || win.isDestroyed()) return;
+    win.webContents.send(IPC_CHANNELS.UI_STATE_CHANGED, this.getUiState());
+  }
+
+  public syncNativeTitlebarTheme(isDark: boolean): void {
+    const win = this.mainWindow;
+    if (!win || win.isDestroyed()) return;
+    const palette = isDark ? TITLEBAR_THEMES.dark : TITLEBAR_THEMES.light;
+    win.setBackgroundColor(palette.color);
+    if (process.platform === "win32" && typeof win.setTitleBarOverlay === "function") {
+      try {
+        win.setTitleBarOverlay({
+          color: palette.color,
+          symbolColor: palette.symbolColor,
+          height: TITLEBAR_HEIGHT,
+        });
+      } catch {
+        // Ignore on unsupported OS builds
+      }
+    }
+  }
+
   public markQuitting(): void {
     this.isQuitting = true;
   }
@@ -93,16 +180,54 @@ export class WindowManager {
     return win;
   }
 
+  private loadDesktopCss(): string {
+    if (this.cachedThemeCss === null) {
+      const cssPath = path.join(this.rendererDir, "desktop-theme.css");
+      this.cachedThemeCss = fs.existsSync(cssPath)
+        ? fs.readFileSync(cssPath, "utf8")
+        : "";
+    }
+    return this.cachedThemeCss;
+  }
+
+  private loadDesktopChromeScript(): string {
+    if (this.cachedChromeScript === null) {
+      const scriptPath = path.join(this.rendererDir, "desktop-chrome.js");
+      this.cachedChromeScript = fs.existsSync(scriptPath)
+        ? fs.readFileSync(scriptPath, "utf8")
+        : "";
+    }
+    return this.cachedChromeScript;
+  }
+
+  private async applyDesktopDesignSystem(win: BrowserWindow): Promise<void> {
+    if (win.isDestroyed()) return;
+    const url = win.webContents.getURL();
+    if (!isTrustedOrigin(url, this.config.trustedOrigins)) return;
+
+    const css = this.loadDesktopCss();
+    if (css) {
+      await win.webContents.insertCSS(css, { cssOrigin: "author" }).catch(() => {});
+    }
+
+    const script = this.loadDesktopChromeScript();
+    if (script) {
+      await win.webContents.executeJavaScript(script, true).catch(() => {});
+    }
+
+    this.broadcastUiState();
+  }
+
   private createSplashWindow(): void {
     this.splashWindow = new BrowserWindow({
-      width: 420,
-      height: 300,
+      width: 460,
+      height: 320,
       frame: false,
       resizable: false,
       movable: true,
       center: true,
       show: true,
-      backgroundColor: "#0F172A",
+      backgroundColor: "#090D16",
       skipTaskbar: false,
       icon: this.loadAppIcon(),
       webPreferences: {
@@ -122,6 +247,8 @@ export class WindowManager {
   private createMainWindow(): BrowserWindow {
     const displays = screen.getAllDisplays().map((d) => d.workArea);
     const bounds = clampWindowBounds(this.state.windowBounds, displays);
+    const useHiddenTitlebar =
+      process.platform === "win32" || process.platform === "darwin";
 
     const win = new BrowserWindow({
       title: APP_TITLE,
@@ -132,8 +259,22 @@ export class WindowManager {
       minWidth: MIN_WINDOW_WIDTH,
       minHeight: MIN_WINDOW_HEIGHT,
       show: false,
-      backgroundColor: "#0F172A",
-      autoHideMenuBar: false,
+      backgroundColor: TITLEBAR_THEMES.dark.color,
+      autoHideMenuBar: true,
+      ...(useHiddenTitlebar
+        ? {
+            titleBarStyle: "hidden" as const,
+            ...(process.platform === "win32"
+              ? {
+                  titleBarOverlay: {
+                    color: TITLEBAR_THEMES.dark.color,
+                    symbolColor: TITLEBAR_THEMES.dark.symbolColor,
+                    height: TITLEBAR_HEIGHT,
+                  },
+                }
+              : {}),
+          }
+        : {}),
       icon: this.loadAppIcon(),
       webPreferences: {
         preload: this.preloadPath,
@@ -162,10 +303,20 @@ export class WindowManager {
     };
 
     win.once("ready-to-show", revealMainWindow);
-
-    // Fallback reveal so slow connections still transition cleanly
     const revealFallback = setTimeout(revealMainWindow, 6000);
     win.once("show", () => clearTimeout(revealFallback));
+
+    // Inject Scholarly Indigo & Obsidian Desktop Design System on every document load
+    win.webContents.on("dom-ready", () => {
+      void this.applyDesktopDesignSystem(win);
+    });
+
+    win.webContents.on("did-navigate-in-page", () => {
+      this.broadcastUiState();
+    });
+
+    win.on("enter-full-screen", () => this.broadcastUiState());
+    win.on("leave-full-screen", () => this.broadcastUiState());
 
     // Persist window bounds safely
     const scheduleSave = () => {
@@ -224,13 +375,13 @@ export class WindowManager {
       ) {
         this.lastKnownUrl = url;
       }
+      this.broadcastUiState();
     });
 
     // Offline fallback on main-frame load failure
     win.webContents.on(
       "did-fail-load",
       (_event, errorCode, _errorDescription, validatedURL, isMainFrame) => {
-        // -3 = ERR_ABORTED (normal redirect or cancellation)
         if (!isMainFrame || errorCode === -3) return;
         if (validatedURL.startsWith("file:")) return;
         revealMainWindow();
@@ -329,6 +480,47 @@ export class WindowManager {
     void this.mainWindow.loadURL(`${this.config.baseOrigin}${cleanPath}`);
   }
 
+  public handleNavigateAction(action: DesktopNavigateAction): void {
+    const win = this.mainWindow;
+    if (!win || win.isDestroyed()) return;
+
+    switch (action.type) {
+      case "back":
+        if (win.webContents.navigationHistory.canGoBack()) {
+          win.webContents.navigationHistory.goBack();
+        }
+        break;
+      case "forward":
+        if (win.webContents.navigationHistory.canGoForward()) {
+          win.webContents.navigationHistory.goForward();
+        }
+        break;
+      case "reload":
+        if (!this.examFocusActive) {
+          win.webContents.reload();
+        }
+        break;
+      case "path":
+        if (
+          typeof action.path === "string" &&
+          action.path.startsWith("/") &&
+          !action.path.startsWith("//")
+        ) {
+          this.navigateToPath(action.path);
+        }
+        break;
+    }
+  }
+
+  public popupAppMenu(): void {
+    const win = this.mainWindow;
+    if (!win || win.isDestroyed()) return;
+    const appMenu = Menu.getApplicationMenu();
+    if (appMenu) {
+      appMenu.popup({ window: win, x: 14, y: TITLEBAR_HEIGHT });
+    }
+  }
+
   public focusMainWindow(): void {
     if (!this.mainWindow || this.mainWindow.isDestroyed()) return;
     if (this.mainWindow.isMinimized()) {
@@ -349,12 +541,16 @@ export class WindowManager {
     }
 
     this.onExamFocusChanged?.(this.examFocusActive);
+    this.broadcastUiState();
     return this.examFocusActive;
   }
 
-  public toggleFullscreen(): void {
-    if (!this.mainWindow || this.mainWindow.isDestroyed()) return;
-    this.mainWindow.setFullScreen(!this.mainWindow.isFullScreen());
+  public toggleFullscreen(): boolean {
+    if (!this.mainWindow || this.mainWindow.isDestroyed()) return false;
+    const next = !this.mainWindow.isFullScreen();
+    this.mainWindow.setFullScreen(next);
+    this.broadcastUiState();
+    return next;
   }
 
   public async exportCurrentPageToPdf(

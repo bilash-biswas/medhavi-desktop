@@ -153,6 +153,23 @@ export function buildAppMenu(options: {
         { role: "zoomOut" },
         { type: "separator" },
         {
+          label: "Increase Reading Text Size",
+          accelerator: "CmdOrCtrl+Shift+=",
+          click: () =>
+            windowManager.setFontScale(windowManager.getFontScale() + 0.05),
+        },
+        {
+          label: "Decrease Reading Text Size",
+          accelerator: "CmdOrCtrl+Shift+-",
+          click: () =>
+            windowManager.setFontScale(windowManager.getFontScale() - 0.05),
+        },
+        {
+          label: "Reset Reading Text Size (100%)",
+          click: () => windowManager.setFontScale(1.0),
+        },
+        { type: "separator" },
+        {
           label: "Toggle Fullscreen (Focus Mode)",
           accelerator: isMac ? "Ctrl+Cmd+F" : "F11",
           click: () => windowManager.toggleFullscreen(),

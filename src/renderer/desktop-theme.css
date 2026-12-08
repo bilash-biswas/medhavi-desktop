@@ -1,0 +1,410 @@
+/* ============================================================================
+ * Medhavi Desktop v1.1.0 — Scholarly Indigo & Obsidian Design System
+ * Comfort Study Scale + Elevated Surfaces + Bengali Optical Typography
+ * Injected exclusively inside the Electron Desktop App (Web browsers unaffected)
+ * ============================================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --medhavi-scale: 1;
+  --medhavi-titlebar-h: 44px;
+  --medhavi-sidebar-w: 280px;
+  --medhavi-font-stack: "Plus Jakarta Sans", var(--font-bengali), "Hind Siliguri", var(--font-inter), "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Scholarly Indigo & Warm Paper — Light Palette */
+  --background: #F6F8FC !important;
+  --foreground: #0B1220 !important;
+  --card: #FFFFFF !important;
+  --card-foreground: #0B1220 !important;
+  --popover: #FFFFFF !important;
+  --popover-foreground: #0B1220 !important;
+  --primary: #4F46E5 !important;
+  --primary-foreground: #FFFFFF !important;
+  --primary-hover: #4338CA !important;
+  --primary-light: #EEF2FF !important;
+  --secondary: #0EA5E9 !important;
+  --muted: #EEF2F8 !important;
+  --muted-foreground: #475569 !important;
+  --border: #E2E8F3 !important;
+  --input: #CBD5E1 !important;
+  --ring: #6366F1 !important;
+  --success: #10B981 !important;
+  --warning: #F59E0B !important;
+  --destructive: #EF4444 !important;
+  --font-sans: var(--medhavi-font-stack) !important;
+}
+
+html.dark {
+  /* Scholarly Indigo & Obsidian — Deep Elevated Dark Palette */
+  --background: #090D16 !important;
+  --foreground: #F1F5F9 !important;
+  --card: #131B2E !important;
+  --card-foreground: #F1F5F9 !important;
+  --secondary-card: #1A2540 !important;
+  --popover: #131B2E !important;
+  --popover-foreground: #F1F5F9 !important;
+  --primary: #6366F1 !important;
+  --primary-foreground: #FFFFFF !important;
+  --primary-hover: #4F46E5 !important;
+  --primary-light: rgba(99, 102, 241, 0.16) !important;
+  --secondary: #38BDF8 !important;
+  --muted: #1A2540 !important;
+  --muted-foreground: #A8B8D0 !important;
+  --accent: #1A2540 !important;
+  --accent-foreground: #F8FAFC !important;
+  --border: #233152 !important;
+  --input: #2A3B63 !important;
+  --ring: #818CF8 !important;
+  --success: #10B981 !important;
+  --warning: #F59E0B !important;
+  --destructive: #F43F5E !important;
+}
+
+html.medhavi-fullscreen {
+  --medhavi-titlebar-h: 0px;
+}
+
+@media print {
+  :root,
+  html.medhavi-desktop-app {
+    --medhavi-titlebar-h: 0px !important;
+  }
+  #medhavi-desktop-chrome-host {
+    display: none !important;
+  }
+}
+
+/* ---------- Global Base & Atmospheric Canvas ---------- */
+html.medhavi-desktop-app {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html.medhavi-desktop-app body {
+  font-family: var(--medhavi-font-stack) !important;
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+  padding-top: var(--medhavi-titlebar-h) !important;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(
+    ellipse 75% 42% at 50% 0%,
+    rgba(79, 70, 229, 0.06),
+    transparent 70%
+  );
+  background-attachment: fixed;
+}
+
+html.medhavi-desktop-app.dark body {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 20% 0%, rgba(99, 102, 241, 0.14), transparent 68%),
+    radial-gradient(ellipse 55% 35% at 85% 5%, rgba(16, 185, 129, 0.08), transparent 65%);
+}
+
+/* ---------- Integrated Titlebar Layout Offsets ---------- */
+html.medhavi-desktop-app .min-h-screen {
+  min-height: calc(100vh - var(--medhavi-titlebar-h)) !important;
+}
+
+html.medhavi-desktop-app aside.fixed.inset-y-0 {
+  top: var(--medhavi-titlebar-h) !important;
+  height: calc(100vh - var(--medhavi-titlebar-h)) !important;
+}
+
+html.medhavi-desktop-app header.sticky.top-0,
+html.medhavi-desktop-app .sticky.top-0 {
+  top: var(--medhavi-titlebar-h) !important;
+}
+
+/* Roomier Desktop Sidebar & Reading Canvas */
+@media (min-width: 1024px) {
+  html.medhavi-desktop-app aside.lg\:flex {
+    width: var(--medhavi-sidebar-w) !important;
+  }
+
+  html.medhavi-desktop-app .lg\:pl-\[268px\],
+  html.medhavi-desktop-app .lg\:pl-64 {
+    padding-left: var(--medhavi-sidebar-w) !important;
+  }
+
+  html.medhavi-desktop-app main.max-w-6xl {
+    max-width: 1280px !important;
+    padding: 28px 36px 56px !important;
+  }
+}
+
+/* ---------- Scholarly Indigo & Obsidian Surface Overrides ---------- */
+/* Light Canvas & Elevated Cards */
+html.medhavi-desktop-app:not(.dark) .bg-slate-50,
+html.medhavi-desktop-app:not(.dark) .bg-\[\#F8FAFC\] {
+  background-color: #F6F8FC !important;
+}
+
+html.medhavi-desktop-app:not(.dark) .bg-white,
+html.medhavi-desktop-app:not(.dark) .bg-white\/90,
+html.medhavi-desktop-app:not(.dark) .bg-white\/85,
+html.medhavi-desktop-app:not(.dark) .bg-white\/80 {
+  background-color: #FFFFFF;
+}
+
+html.medhavi-desktop-app:not(.dark) .border-slate-200,
+html.medhavi-desktop-app:not(.dark) .border-slate-200\/80,
+html.medhavi-desktop-app:not(.dark) .border-slate-200\/90 {
+  border-color: #E2E8F3 !important;
+}
+
+html.medhavi-desktop-app:not(.dark) .shadow-xs,
+html.medhavi-desktop-app:not(.dark) .shadow-2xs {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.09) !important;
+}
+
+html.medhavi-desktop-app:not(.dark) .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.medhavi-desktop-app:not(.dark) .text-slate-400 {
+  color: #64748B !important;
+}
+
+/* Dark Obsidian Canvas (#090D16) & Elevated Midnight Cards (#131B2E) */
+html.medhavi-desktop-app.dark .dark\:bg-\[\#0F172A\],
+html.medhavi-desktop-app.dark .dark\:bg-\[\#0B0F19\],
+html.medhavi-desktop-app.dark .dark\:bg-\[\#0B0F19\]\/85 {
+  background-color: #090D16 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:bg-\[\#111827\],
+html.medhavi-desktop-app.dark .dark\:bg-\[\#111827\]\/95,
+html.medhavi-desktop-app.dark .dark\:bg-\[\#111827\]\/90,
+html.medhavi-desktop-app.dark .dark\:bg-\[\#111827\]\/80,
+html.medhavi-desktop-app.dark .dark\:bg-slate-900 {
+  background-color: #131B2E !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 30px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:bg-slate-900\/40,
+html.medhavi-desktop-app.dark .dark\:bg-slate-900\/60,
+html.medhavi-desktop-app.dark .dark\:bg-slate-900\/30,
+html.medhavi-desktop-app.dark .dark\:bg-slate-800\/50,
+html.medhavi-desktop-app.dark .dark\:bg-slate-800\/60,
+html.medhavi-desktop-app.dark .dark\:bg-slate-800\/80 {
+  background-color: #1A2540 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:border-slate-800,
+html.medhavi-desktop-app.dark .dark\:border-slate-800\/80 {
+  border-color: #233152 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:border-slate-700 {
+  border-color: #2D3F68 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:divide-slate-800 > :not(:last-child) {
+  border-color: #202D4B !important;
+}
+
+/* High-Contrast Dark Mode Text (fixes dim squint on Bengali subtitles) */
+html.medhavi-desktop-app.dark .text-slate-500,
+html.medhavi-desktop-app.dark .dark\:text-slate-400 {
+  color: #A8B8D0 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:text-slate-500 {
+  color: #8EA2C0 !important;
+}
+
+html.medhavi-desktop-app.dark .dark\:text-slate-300 {
+  color: #D2DCEF !important;
+}
+
+/* Rich Luminous Primary Buttons in Dark Mode (replaces washed lavender #818CF8) */
+html.medhavi-desktop-app.dark button.dark\:bg-\[\#818CF8\],
+html.medhavi-desktop-app.dark .dark\:bg-\[\#818CF8\] {
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(165, 180, 252, 0.25) !important;
+  box-shadow: 0 6px 20px -4px rgba(99, 102, 241, 0.55) !important;
+}
+
+html.medhavi-desktop-app.dark button.dark\:bg-\[\#818CF8\]:hover,
+html.medhavi-desktop-app.dark .dark\:bg-\[\#818CF8\]:hover {
+  background: linear-gradient(135deg, #7477FF 0%, #5B53F0 100%) !important;
+  box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.68) !important;
+}
+
+html.medhavi-desktop-app:not(.dark) button.bg-\[\#4F46E5\],
+html.medhavi-desktop-app:not(.dark) .bg-indigo-600 {
+  box-shadow: 0 6px 18px -6px rgba(79, 70, 229, 0.45);
+}
+
+/* ---------- Comfort Study Typography Scale (Eliminates 11px–12px Bengali Strain) ---------- */
+html.medhavi-desktop-app .text-\[10px\] {
+  font-size: calc(0.75rem * var(--medhavi-scale)) !important;
+  line-height: 1.45 !important;
+}
+
+html.medhavi-desktop-app .text-\[11px\] {
+  font-size: calc(0.8125rem * var(--medhavi-scale)) !important;
+  line-height: 1.55 !important;
+}
+
+html.medhavi-desktop-app .text-xs {
+  font-size: calc(0.875rem * var(--medhavi-scale)) !important;
+  line-height: 1.62 !important;
+}
+
+html.medhavi-desktop-app .text-sm {
+  font-size: calc(0.955rem * var(--medhavi-scale)) !important;
+  line-height: 1.68 !important;
+}
+
+html.medhavi-desktop-app .text-base {
+  font-size: calc(1.075rem * var(--medhavi-scale)) !important;
+  line-height: 1.75 !important;
+}
+
+html.medhavi-desktop-app .text-lg {
+  font-size: calc(1.2rem * var(--medhavi-scale)) !important;
+  line-height: 1.45 !important;
+}
+
+html.medhavi-desktop-app .text-xl {
+  font-size: calc(1.375rem * var(--medhavi-scale)) !important;
+  line-height: 1.35 !important;
+}
+
+html.medhavi-desktop-app .text-2xl {
+  font-size: calc(1.65rem * var(--medhavi-scale)) !important;
+  line-height: 1.28 !important;
+}
+
+/* Optical KaTeX Scaling + Tabular Numerals for Timers & Scores */
+html.medhavi-desktop-app .katex {
+  font-size: 1.12em !important;
+}
+
+html.medhavi-desktop-app .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Refined Geometry, Cards, Sidebar & Tactile Controls ---------- */
+html.medhavi-desktop-app .rounded-xl {
+  border-radius: 16px !important;
+}
+
+html.medhavi-desktop-app .rounded-2xl {
+  border-radius: 20px !important;
+}
+
+/* Sidebar Navigation Links */
+html.medhavi-desktop-app aside nav a {
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  font-size: calc(0.9rem * var(--medhavi-scale)) !important;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+}
+
+html.medhavi-desktop-app aside nav a svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html.medhavi-desktop-app.dark aside nav a.dark\:bg-\[\#312E81\] {
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(99, 102, 241, 0.08)) !important;
+  color: #C7D2FE !important;
+  box-shadow: inset 3px 0 0 #6366F1 !important;
+}
+
+html.medhavi-desktop-app:not(.dark) aside nav a.bg-\[\#EEF2FF\] {
+  background: linear-gradient(90deg, #EEF2FF, #F5F7FF) !important;
+  color: #4338CA !important;
+  box-shadow: inset 3px 0 0 #4F46E5 !important;
+}
+
+/* Form Inputs & Selects */
+html.medhavi-desktop-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.medhavi-desktop-app select,
+html.medhavi-desktop-app textarea {
+  border-radius: 12px !important;
+  font-size: calc(0.95rem * var(--medhavi-scale)) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+}
+
+html.medhavi-desktop-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.medhavi-desktop-app select {
+  min-height: 44px;
+}
+
+html.medhavi-desktop-app.dark input:not([type="checkbox"]):not([type="radio"]),
+html.medhavi-desktop-app.dark select,
+html.medhavi-desktop-app.dark textarea {
+  background-color: #1A2540 !important;
+  border-color: #2B3C64 !important;
+  color: #F1F5F9 !important;
+}
+
+html.medhavi-desktop-app.dark input:focus,
+html.medhavi-desktop-app.dark select:focus,
+html.medhavi-desktop-app.dark textarea:focus {
+  border-color: #6366F1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28) !important;
+}
+
+/* Tactile Buttons & MCQ Option Tiles */
+html.medhavi-desktop-app button.rounded-lg {
+  border-radius: 12px !important;
+}
+
+html.medhavi-desktop-app button.w-full.text-left {
+  padding: 15px 18px !important;
+  border-radius: 14px !important;
+  transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+html.medhavi-desktop-app button.w-full.text-left:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: rgba(99, 102, 241, 0.5) !important;
+}
+
+html.medhavi-desktop-app button.w-full.text-left > span.rounded-full {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 0.85rem !important;
+}
+
+/* Sleek Desktop Scrollbars */
+html.medhavi-desktop-app * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+html.medhavi-desktop-app.dark * {
+  scrollbar-color: rgba(100, 125, 175, 0.42) transparent;
+}
+
+html.medhavi-desktop-app ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.medhavi-desktop-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.medhavi-desktop-app ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+html.medhavi-desktop-app.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 125, 175, 0.42);
+}
+
+html.medhavi-desktop-app ::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.6);
+}

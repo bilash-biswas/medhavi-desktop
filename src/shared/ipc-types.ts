@@ -8,6 +8,13 @@ export const IPC_CHANNELS = {
   UPDATE_STATUS: "medhavi:update-status",
   OPEN_EXTERNAL: "medhavi:open-external",
   RETRY_LOAD: "medhavi:retry-load",
+  SYNC_THEME: "medhavi:sync-theme",
+  GET_UI_STATE: "medhavi:get-ui-state",
+  SET_FONT_SCALE: "medhavi:set-font-scale",
+  UI_STATE_CHANGED: "medhavi:ui-state-changed",
+  NAVIGATE_ACTION: "medhavi:navigate-action",
+  TOGGLE_FULLSCREEN: "medhavi:toggle-fullscreen",
+  OPEN_APP_MENU: "medhavi:open-app-menu",
 } as const;
 
 export interface DesktopVersionInfo {
@@ -59,6 +66,22 @@ export interface UpdateStatusPayload {
   message?: string;
 }
 
+export interface DesktopUiState {
+  fontScale: number;
+  isFullScreen: boolean;
+  examFocusActive: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  currentPath: string;
+  version: string;
+}
+
+export type DesktopNavigateAction =
+  | { type: "back" }
+  | { type: "forward" }
+  | { type: "reload" }
+  | { type: "path"; path: string };
+
 export interface MedhaviDesktopAPI {
   readonly isDesktop: true;
   readonly platform: NodeJS.Platform;
@@ -71,4 +94,11 @@ export interface MedhaviDesktopAPI {
   onUpdateStatus(callback: (payload: UpdateStatusPayload) => void): () => void;
   openExternal(url: string): Promise<boolean>;
   retryLoad(): Promise<void>;
+  syncTheme(isDark: boolean): Promise<void>;
+  getUiState(): Promise<DesktopUiState>;
+  setFontScale(scale: number): Promise<DesktopUiState>;
+  onUiStateChanged(callback: (state: DesktopUiState) => void): () => void;
+  navigate(action: DesktopNavigateAction): Promise<void>;
+  toggleFullscreen(): Promise<boolean>;
+  openAppMenu(): Promise<void>;
 }

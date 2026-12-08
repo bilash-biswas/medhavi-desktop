@@ -3,15 +3,19 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
+  clampFontScale,
   clampWindowBounds,
+  DEFAULT_FONT_SCALE,
   DEFAULT_WINDOW_BOUNDS,
+  MAX_FONT_SCALE,
+  MIN_FONT_SCALE,
   MIN_WINDOW_HEIGHT,
   MIN_WINDOW_WIDTH,
   readDesktopState,
   writeDesktopState,
 } from "../src/main/state-store";
 
-describe("state-store window bounds & persistence", () => {
+describe("state-store window bounds, font scale & persistence", () => {
   const primaryDisplay = [{ x: 0, y: 0, width: 1920, height: 1040 }];
 
   it("enforces minimum dimensions", () => {
@@ -45,20 +49,32 @@ describe("state-store window bounds & persistence", () => {
     });
   });
 
+  it("clamps reading font scale safely in 5% increments", () => {
+    expect(clampFontScale(undefined)).toBe(DEFAULT_FONT_SCALE);
+    expect(clampFontScale(0.2)).toBe(MIN_FONT_SCALE);
+    expect(clampFontScale(3.0)).toBe(MAX_FONT_SCALE);
+    expect(clampFontScale(1.12)).toBe(1.1);
+    expect(clampFontScale(1.15)).toBe(1.15);
+  });
+
   it("round-trips state JSON safely and recovers from missing files", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "medhavi-desktop-test-"));
     const filePath = path.join(tmpDir, "desktop-state.json");
 
-    expect(readDesktopState(filePath).windowBounds).toEqual(DEFAULT_WINDOW_BOUNDS);
+    const initial = readDesktopState(filePath);
+    expect(initial.windowBounds).toEqual(DEFAULT_WINDOW_BOUNDS);
+    expect(initial.fontScale).toBe(DEFAULT_FONT_SCALE);
 
     writeDesktopState(filePath, {
       windowBounds: { width: 1366, height: 768, x: 40, y: 40, isMaximized: false },
       minimizeToTray: true,
+      fontScale: 1.15,
     });
 
     const loaded = readDesktopState(filePath);
     expect(loaded.minimizeToTray).toBe(true);
     expect(loaded.windowBounds.width).toBe(1366);
+    expect(loaded.fontScale).toBe(1.15);
 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });

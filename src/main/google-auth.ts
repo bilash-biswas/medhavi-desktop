@@ -92,19 +92,19 @@ export function renderAuthCompletionHtml(
       align-items: center;
       justify-content: center;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: #0F172A;
-      color: #F8FAFC;
+      background: #090D16;
+      color: #F1F5F9;
       padding: 24px;
     }
     .card {
       max-width: 420px;
       width: 100%;
-      background: #111827;
-      border: 1px solid #1E293B;
-      border-radius: 18px;
-      padding: 32px 28px;
+      background: #131B2E;
+      border: 1px solid #233152;
+      border-radius: 20px;
+      padding: 34px 28px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .badge {
       width: 56px;

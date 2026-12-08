@@ -1,5 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
+  DesktopNavigateAction,
+  DesktopUiState,
   DesktopVersionInfo,
   ExamFocusOptions,
   ExamFocusResult,
@@ -23,6 +25,13 @@ const CHANNELS = {
   UPDATE_STATUS: "medhavi:update-status",
   OPEN_EXTERNAL: "medhavi:open-external",
   RETRY_LOAD: "medhavi:retry-load",
+  SYNC_THEME: "medhavi:sync-theme",
+  GET_UI_STATE: "medhavi:get-ui-state",
+  SET_FONT_SCALE: "medhavi:set-font-scale",
+  UI_STATE_CHANGED: "medhavi:ui-state-changed",
+  NAVIGATE_ACTION: "medhavi:navigate-action",
+  TOGGLE_FULLSCREEN: "medhavi:toggle-fullscreen",
+  OPEN_APP_MENU: "medhavi:open-app-menu",
 } as const;
 
 const desktopApi: MedhaviDesktopAPI = {
@@ -64,6 +73,34 @@ const desktopApi: MedhaviDesktopAPI = {
     ipcRenderer.invoke(CHANNELS.OPEN_EXTERNAL, url),
 
   retryLoad: (): Promise<void> => ipcRenderer.invoke(CHANNELS.RETRY_LOAD),
+
+  syncTheme: (isDark: boolean): Promise<void> =>
+    ipcRenderer.invoke(CHANNELS.SYNC_THEME, Boolean(isDark)),
+
+  getUiState: (): Promise<DesktopUiState> =>
+    ipcRenderer.invoke(CHANNELS.GET_UI_STATE),
+
+  setFontScale: (scale: number): Promise<DesktopUiState> =>
+    ipcRenderer.invoke(CHANNELS.SET_FONT_SCALE, scale),
+
+  onUiStateChanged: (callback: (state: DesktopUiState) => void) => {
+    const listener = (_event: IpcRendererEvent, state: DesktopUiState) => {
+      callback(state);
+    };
+    ipcRenderer.on(CHANNELS.UI_STATE_CHANGED, listener);
+    return () => {
+      ipcRenderer.removeListener(CHANNELS.UI_STATE_CHANGED, listener);
+    };
+  },
+
+  navigate: (action: DesktopNavigateAction): Promise<void> =>
+    ipcRenderer.invoke(CHANNELS.NAVIGATE_ACTION, action),
+
+  toggleFullscreen: (): Promise<boolean> =>
+    ipcRenderer.invoke(CHANNELS.TOGGLE_FULLSCREEN),
+
+  openAppMenu: (): Promise<void> =>
+    ipcRenderer.invoke(CHANNELS.OPEN_APP_MENU),
 };
 
 contextBridge.exposeInMainWorld("medhaviDesktop", desktopApi);

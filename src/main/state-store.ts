@@ -12,6 +12,7 @@ export interface WindowBounds {
 export interface DesktopState {
   windowBounds: WindowBounds;
   minimizeToTray: boolean;
+  fontScale: number;
 }
 
 export interface DisplayWorkArea {
@@ -22,18 +23,33 @@ export interface DisplayWorkArea {
 }
 
 export const DEFAULT_WINDOW_BOUNDS: WindowBounds = {
-  width: 1280,
-  height: 820,
+  width: 1360,
+  height: 860,
   isMaximized: false,
 };
 
-export const MIN_WINDOW_WIDTH = 960;
-export const MIN_WINDOW_HEIGHT = 640;
+export const MIN_WINDOW_WIDTH = 980;
+export const MIN_WINDOW_HEIGHT = 660;
+export const MIN_FONT_SCALE = 0.85;
+export const MAX_FONT_SCALE = 1.25;
+export const DEFAULT_FONT_SCALE = 1.0;
 
 export const DEFAULT_DESKTOP_STATE: DesktopState = {
   windowBounds: { ...DEFAULT_WINDOW_BOUNDS },
   minimizeToTray: false,
+  fontScale: DEFAULT_FONT_SCALE,
 };
+
+/**
+ * Clamps the desktop reading scale cleanly to supported increments (0.85..1.25).
+ */
+export function clampFontScale(raw: unknown): number {
+  if (typeof raw !== "number" || !Number.isFinite(raw)) {
+    return DEFAULT_FONT_SCALE;
+  }
+  const rounded = Math.round(raw * 20) / 20;
+  return Math.min(MAX_FONT_SCALE, Math.max(MIN_FONT_SCALE, rounded));
+}
 
 /**
  * Ensures saved window bounds are visible on at least one currently connected monitor.
@@ -95,6 +111,7 @@ export function readDesktopState(filePath: string): DesktopState {
       return {
         windowBounds: { ...DEFAULT_WINDOW_BOUNDS },
         minimizeToTray: false,
+        fontScale: DEFAULT_FONT_SCALE,
       };
     }
     const raw = fs.readFileSync(filePath, "utf8");
@@ -105,11 +122,13 @@ export function readDesktopState(filePath: string): DesktopState {
         ...(parsed.windowBounds ?? {}),
       },
       minimizeToTray: Boolean(parsed.minimizeToTray),
+      fontScale: clampFontScale(parsed.fontScale),
     };
   } catch {
     return {
       windowBounds: { ...DEFAULT_WINDOW_BOUNDS },
       minimizeToTray: false,
+      fontScale: DEFAULT_FONT_SCALE,
     };
   }
 }
