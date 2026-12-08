@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ইন্টারনেট সংযোগ বিচ্ছিন্ন — মেধাবী (Medhavi)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 24px;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    p {
+      margin: 0 0 24px;
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.65;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: #4338ca; }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="2" x2="22" y1="2" y2="22" />
+        <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+        <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+        <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+        <path d="M5 12.86a10 10 0 0 1 5.17-2.89" />
+        <line x1="12" x2="12.01" y1="20" y2="20" />
+      </svg>
+    </div>
+    <h1>ইন্টারনেট সংযোগ পাওয়া যায়নি</h1>
+    <p>
+      মেধাবী সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। আপনার ইন্টারনেট সংযোগ যাচাই করুন—সংযোগ ফিরে এলে অ্যাপটি স্বয়ংক্রিয়ভাবে পুনরায় চালু হবে।
+    </p>
+    <button id="retry-btn" class="btn" type="button">আবার চেষ্টা করুন (Retry)</button>
+    <div id="status-line" class="meta">অটো-রিকানেক্ট সক্রিয় আছে...</div>
+  </div>
+
+  <script>
+    const retryBtn = document.getElementById("retry-btn");
+    const statusLine = document.getElementById("status-line");
+
+    async function retryNow() {
+      retryBtn.disabled = true;
+      statusLine.textContent = "পুনরায় সংযোগের চেষ্টা চলছে...";
+      try {
+        if (window.medhaviDesktop && typeof window.medhaviDesktop.retryLoad === "function") {
+          await window.medhaviDesktop.retryLoad();
+        } else {
+          window.location.reload();
+        }
+      } catch {
+        retryBtn.disabled = false;
+        statusLine.textContent = "এখনো অফলাইন — কিছুক্ষণ পর আবার চেষ্টা করা হবে।";
+      }
+    }
+
+    retryBtn.addEventListener("click", retryNow);
+    window.addEventListener("online", () => {
+      statusLine.textContent = "ইন্টারনেট সংযোগ ফিরে এসেছে! লোড হচ্ছে...";
+      retryNow();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "medhavi-desktop",
+  "version": "1.0.0",
+  "description": "Medhavi (মেধাবী) — Official Cross-Platform Desktop App for BCS, Bank & Govt Job Preparation",
+  "author": {
+    "name": "Medhavi Team",
+    "url": "https://medhavi-nine.vercel.app"
+  },
+  "homepage": "https://medhavi-nine.vercel.app/download",
+  "license": "MIT",
+  "main": "dist/main/index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bilash-biswas/medhavi-desktop.git"
+  },
+  "scripts": {
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true});\"",
+    "copy:assets": "node scripts/copy-renderer.mjs",
+    "build": "npm run clean && tsc -p tsconfig.json && npm run copy:assets",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "vitest run",
+    "dev": "npm run build && node scripts/launch-electron.mjs --dev",
+    "start": "npm run build && node scripts/launch-electron.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "@types/node": "^22.14.0",
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.24.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vitest": "^3.1.1"
+  }
+}

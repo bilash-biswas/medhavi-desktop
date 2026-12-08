@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>মেধাবী (Medhavi)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 65%);
+      color: #f8fafc;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+    .container {
+      text-align: center;
+      padding: 28px;
+      width: 100%;
+    }
+    .logo-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(79, 70, 229, 0.45);
+    }
+    .logo-wrap svg {
+      width: 38px;
+      height: 38px;
+      color: #ffffff;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      margin: 6px 0 24px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .loader-track {
+      width: 190px;
+      height: 4px;
+      margin: 0 auto 12px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8);
+      border-radius: 999px;
+      animation: slide 1.2s ease-in-out infinite;
+    }
+    .status {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(260%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+      </svg>
+    </div>
+    <h1>মেধাবী (Medhavi)</h1>
+    <p class="tagline">বিসিএস, ব্যাংক ও সরকারি চাকরি প্রস্তুতি</p>
+    <div class="loader-track">
+      <div class="loader-bar"></div>
+    </div>
+    <div class="status">ডেস্কটপ অ্যাপ চালু হচ্ছে...</div>
+  </div>
+</body>
+</html>
